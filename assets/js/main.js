@@ -127,7 +127,19 @@ form.addEventListener("submit", (e) => {
     `Tipo de projeto: ${tipo}`,
   ].join("\n");
 
-  track("generate_lead", { tipo, has_size: Boolean(metragem) });
+  const adsConsent = (() => {
+    try {
+      return localStorage.getItem("agm_cookie_consent") === "granted";
+    } catch (_) {
+      return false;
+    }
+  })();
+  track("generate_lead", {
+    tipo,
+    has_size: Boolean(metragem),
+    ...(adsConsent && { user_data: { phone_number: `+55${fone}` } }),
+  });
+  if (adsConsent) window.dataLayer.push({ user_data: undefined });
 
   fetch(`https://formsubmit.co/ajax/${QUOTE_EMAIL}`, {
     method: "POST",
